@@ -2,7 +2,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
-from .constants import Feed, Mount
+from .constants import Feed, Mount, TrialSide
 
 
 class Suggestion(BaseModel):
@@ -14,6 +14,11 @@ class Suggestion(BaseModel):
 class Landing(BaseModel):
     observed_x: float = Field(ge=-20, le=170, allow_inf_nan=False)
     observed_y: float = Field(ge=-100, le=100, allow_inf_nan=False)
+
+
+class TrialShot(Landing):
+    round_no: int = Field(ge=1, le=6)
+    side: TrialSide
 
 
 class Handover(BaseModel):

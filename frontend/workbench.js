@@ -23,3 +23,9 @@ export const recordBall = (code, inputs) => post(profilePath(code) + "/trials", 
 export const lockPreset = code => post(profilePath(code) + "/lock", {});
 export const handPreset = (code, coach) => post(profilePath(code) + "/handover", {coach});
 export const retirePreset = code => post(profilePath(code) + "/retire", {});
+
+const trialPath = code => "/trials/" + encodeURIComponent(code);
+export const openTrial = code => post(profilePath(code) + "/trial", {});
+export const trialDetails = code => api(trialPath(code));
+export const recordTrialShot = (code, inputs) => post(trialPath(code) + "/shots", inputs);
+export const switchTrial = code => post(trialPath(code) + "/switch", {});

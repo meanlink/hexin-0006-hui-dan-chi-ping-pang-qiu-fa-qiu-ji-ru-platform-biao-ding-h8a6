@@ -3,9 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from bounce import workshop
-from bounce.forms import Handover, Landing, Suggestion
+from bounce.forms import Handover, Landing, Suggestion, TrialShot
 from bounce.seed import seed
 from bounce.storage import code_with, fetch_zone, profile_detail
+from bounce import trial as trial_service
 from infra.auth import access
 from infra.db import tx
 from infra.queue import enqueue
@@ -82,3 +83,27 @@ def hand(code: str, form: Handover, _user: Operator):
 def retire(code: str, _user: Supervisor):
     with tx() as db:
         return workshop.retire(db, code)
+
+
+@router.post('/profiles/{code}/trial', status_code=201)
+def open_trial(code: str, user: Operator):
+    with tx() as db:
+        return trial_service.start_trial(db, code, user['email'])
+
+
+@router.get('/trials/{code}')
+def trial_detail(code: str, _user: Reader):
+    with tx() as db:
+        return trial_service.review(db, code)
+
+
+@router.post('/trials/{code}/shots', status_code=201)
+def trial_shot(code: str, form: TrialShot, user: Operator):
+    with tx() as db:
+        return trial_service.record_shot(db, code, form, user['email'])
+
+
+@router.post('/trials/{code}/switch')
+def trial_switch(code: str, user: Supervisor):
+    with tx() as db:
+        return trial_service.switch_profile(db, code, user['email'])

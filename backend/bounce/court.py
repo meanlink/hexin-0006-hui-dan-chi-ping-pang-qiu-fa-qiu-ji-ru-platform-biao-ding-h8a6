@@ -9,6 +9,14 @@ def in_zone(zone, x, y):
     return zone['x_min'] <= x <= zone['x_max'] and zone['y_min'] <= y <= zone['y_max']
 
 
+def zone_center(zone):
+    return ((zone['x_min'] + zone['x_max']) / 2, (zone['y_min'] + zone['y_max']) / 2)
+
+
+def distance_to_center(zone, x, y):
+    return dist((x, y), zone_center(zone))
+
+
 def clear_for_machine(rpm, tilt, mount):
     # Below 14 degrees the sideline rail leaves less room for the launching head.
     if mount != Mount.CENTER and tilt < 14:

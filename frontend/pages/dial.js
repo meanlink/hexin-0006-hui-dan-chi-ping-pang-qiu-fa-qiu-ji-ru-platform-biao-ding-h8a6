@@ -1,6 +1,7 @@
 import {can, esc} from "/ui.js";
 import {board} from "../components/board.js";
 import {action, heading, point, settings, status} from "../components/status.js";
+import {bindTrialPanel, trialPanel} from "../components/trial-panel.js";
 import {coordinate} from "../counter.js";
 import {details, loadProfiles, loadZones, lockPreset, profileChoice, recordBall, recommend, rememberPreset, rememberZone, zoneChoice} from "../workbench.js";
 
@@ -38,12 +39,14 @@ export async function dialPage(root) {
   function draw() {
     const preset = result?.profile;
     const balls = result?.observations || [];
+    const trial = result?.trial || null;
     root.innerHTML = `<div class="bounce dial-page">${heading("档位配球", "找档位、复测，然后锁定给训练组")}
       <div class="dial-layout"><aside class="court-side"><h2>搜索条件</h2>
       ${controls(selected,zones)}<p role="status" data-status hidden></p>
       ${profiles.length ? `<label class="profile-picker">已有预设<select id="preset-select">${profiles.map(row => `<option value="${esc(row.code)}"${row.code===preset?.code?" selected":""}>${esc(row.training_group)} · ${esc(row.zone_code)}</option>`).join("")}</select></label>` : ""}
       </aside><section class="court-focus"><h2>预测与重复球</h2>${board(zones,preset?.zone_code || selected?.code,preset,balls)}</section></div>
       <section class="court-side repeat-panel"><h2>预设标定单</h2>${repeatPanel(preset,balls)}<p role="status" data-status hidden></p></section>
+      ${trialPanel(preset, trial, reload)}
     </div>`;
     const form = root.querySelector("#dial-form");
     if (form) form.onsubmit = event => {
@@ -70,8 +73,7 @@ export async function dialPage(root) {
       action(event.submitter, repeat.parentElement, async () => {
         const inputs = Object.fromEntries(new FormData(repeat));
         await recordBall(preset.code, inputs);
-        result = await details(preset.code);
-        draw();
+        await reload();
       });
     };
     const lock = root.querySelector("[data-lock]");
@@ -79,6 +81,16 @@ export async function dialPage(root) {
       result.profile = await lockPreset(preset.code);
       draw();
     });
+    bindTrialPanel(root, preset, reload);
+  }
+  async function reload() {
+    if (result?.profile) {
+      result = await details(result.profile.code);
+      profiles.splice(0, profiles.length, ...await loadProfiles());
+      const current = result.profile;
+      selected = zones.find(row => row.code === current.zone_code) || selected;
+    }
+    draw();
   }
   draw();
 }

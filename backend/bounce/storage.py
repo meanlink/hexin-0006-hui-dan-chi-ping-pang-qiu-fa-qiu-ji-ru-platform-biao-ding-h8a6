@@ -2,6 +2,8 @@ from secrets import token_hex
 
 from fastapi import HTTPException
 
+from .constants import TRIAL_ROUNDS
+
 
 def code_with(prefix):
     return f'{prefix}-{token_hex(7).upper()}'
@@ -36,4 +38,39 @@ def trials(db, code, fresh=False):
 
 
 def profile_detail(db, code):
-    return {'profile': fetch_profile(db, code), 'observations': trials(db, code)}
+    from .trial import review_or_progress
+    view = open_trial_for(db, code)
+    return {'profile': fetch_profile(db, code), 'observations': trials(db, code),
+            'trial': review_or_progress(db, view['session']['code']) if view else None}
+
+
+def open_trial_for(db, code):
+    """Most recent comparison whose candidate or baseline is this profile."""
+    session = db.one(
+        '''SELECT * FROM trial_sessions
+           WHERE candidate_code=%s OR baseline_code=%s
+           ORDER BY opened_at DESC LIMIT 1''',
+        (code, code),
+    )
+    if session is None:
+        return None
+    return trial_payload(db, session)
+
+
+def trial_payload(db, session):
+    rows = db.all(
+        '''SELECT * FROM trial_ballshots WHERE session_code=%s
+           ORDER BY round_no, side''', (session['code'],),
+    )
+    balls = {(row['round_no'], row['side']): row for row in rows}
+    rounds = [
+        {
+            'round_no': number,
+            'candidate': balls.get((number, 'candidate')),
+            'baseline': balls.get((number, 'baseline')),
+        }
+        for number in range(1, TRIAL_ROUNDS + 1)
+    ]
+    return {'session': session, 'rounds': rounds,
+            'progress': {'rounds': len({row['round_no'] for row in rows}),
+                         'shots': len(rows)}}

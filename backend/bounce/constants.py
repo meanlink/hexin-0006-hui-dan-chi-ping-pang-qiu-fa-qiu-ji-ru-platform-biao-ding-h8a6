@@ -21,3 +21,16 @@ class ProfileState(StrEnum):
 
 TOLERANCE_CM = 14
 REPEAT_COUNT = 3
+TRIAL_ROUNDS = 6
+TRIAL_MIN_WINS = 4
+
+
+class TrialStatus(StrEnum):
+    OPEN = 'open'
+    SWITCHED = 'switched'
+    VOIDED = 'voided'
+
+
+class TrialSide(StrEnum):
+    CANDIDATE = 'candidate'
+    BASELINE = 'baseline'

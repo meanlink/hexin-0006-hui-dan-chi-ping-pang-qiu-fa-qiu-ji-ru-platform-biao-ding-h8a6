@@ -79,6 +79,18 @@
 .coach-ticket form { display: grid; align-items: end; grid-template-columns: minmax(0,1fr) auto; gap: .65rem; }
 .repeats { display: flex; flex-wrap: wrap; gap: .45rem .85rem; padding-left: 1.2rem; list-style: decimal; }
 .repeats li { margin-right: .75rem; }
+.trial-panel { margin-top: 1rem; }
+.trial-table { min-width: 36rem; font-size: .85rem; }
+.trial-table td { vertical-align: top; }
+.trial-table form { margin-top: .4rem; }
+.trial-table form input { width: 100%; min-width: 5.5rem; }
+.trial-table form button { padding: .25rem .5rem; font-size: .78rem; }
+.shot-reading { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shot-reading.out-of-zone { color: var(--error); font-weight: 700; }
+.empty-shot { color: var(--muted); font-size: .8rem; }
+.trial-table .win { color: oklch(37% .095 139); }
+.validation-note.eligible { color: oklch(37% .095 139); font-weight: 700; }
+.validation-note.ineligible { color: var(--error); }
 @media(max-width: 767px) {
   .page { width: calc(100% - 1.5rem); }
   .court-layout, .dial-layout, .coach-layout { grid-template-columns: minmax(0,1fr); }
